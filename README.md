@@ -2,6 +2,9 @@
 
 Aplikasi web PHP untuk memantau sisa sewa tiap kamar kos.
 
+## Tautan aplikasi
+https://pantaukos.infinityfree.me
+
 ## Masalah dan pengguna
 Pengelola kos kesulitan mengetahui kamar yang kosong atau terisi serta kapan masa sewa tiap kamar berakhir.
 
