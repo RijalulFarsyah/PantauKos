@@ -13,9 +13,9 @@ Mengisi kamar kosong, lalu memantau tanggal berakhir, sisa hari, dan status tiap
 - Tanggal mulai tidak boleh melewati hari ini.
 - Sisa < 0 hari: Sudah habis. Sisa 0–7 hari: Segera perpanjang. Selain itu: Aktif.
 
-## Cara menjalankan (XAMPP)
-1. Salin folder `pantaukos` ke `C:\xampp\htdocs\`.
-2. Jalankan Apache dari XAMPP Control Panel.
+## Cara menjalankan (Laragon)
+1. Salin folder `pantaukos` ke `C:\laragon\www\`.
+2. Buka Laragon, lalu klik Start All.
 3. Buka `http://localhost/pantaukos/`.
 
 Butuh PHP 7.4 atau lebih baru. Tidak memakai database.
