@@ -12,20 +12,38 @@ if (!is_string($pilih) || !array_key_exists($pilih, $kamar)) {
     $pilih = 'A1';
 }
 
+$pesanOk = [
+    'isi'        => 'Kamar berhasil diisi.',
+    'perpanjang' => 'Sewa berhasil diperpanjang.',
+    'kosong'     => 'Kamar berhasil dikosongkan.',
+];
+$ok = is_string($_GET['ok'] ?? null) ? ($pesanOk[$_GET['ok']] ?? '') : '';
+$tanyaKosong = ($_GET['konfirmasi'] ?? '') === 'kosongkan' && $kamar[$pilih] !== null;
+
+function selesai(array $kamar, string $pilih, string $ok): ?string
+{
+    if (!simpanData($kamar)) {
+        return 'Data gagal disimpan. Periksa izin tulis folder.';
+    }
+    header('Location: index.php?kamar=' . urlencode($pilih) . '&ok=' . $ok . '#detail');
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (($_POST['aksi'] ?? '') === 'reset') {
-        if (simpanData(dataContoh($hariIni))) {
+    $aksi = is_string($_POST['aksi'] ?? null) ? $_POST['aksi'] : '';
+    foreach (array_keys($form) as $k) {
+        $form[$k] = is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : $form[$k];
+    }
+    $lama = filter_var($form['lama'], FILTER_VALIDATE_INT);
+
+    if ($aksi === 'reset') {
+        $error = simpanData(dataContoh($hariIni)) ? '' : 'Data gagal disimpan. Periksa izin tulis folder.';
+        if ($error === '') {
             header('Location: index.php');
             exit;
         }
-        $error = 'Data gagal disimpan. Periksa izin tulis folder.';
-    } else {
-        foreach (array_keys($form) as $k) {
-            $form[$k] = is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : '';
-        }
+    } elseif ($aksi === 'isi') {
         $mulai = bacaTanggal($form['mulai']);
-        $lama = filter_var($form['lama'], FILTER_VALIDATE_INT);
-
         if ($kamar[$pilih] !== null) {
             $error = "Kamar $pilih sudah terisi.";
         } elseif ($form['nama'] === '' || strlen($form['nama']) > 50) {
@@ -40,12 +58,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = $hasil['error'];
             } else {
                 $kamar[$pilih] = ['nama' => $form['nama'], 'mulai' => $form['mulai'], 'lama' => $lama];
-                if (simpanData($kamar)) {
-                    header('Location: index.php?kamar=' . urlencode($pilih));
-                    exit;
-                }
-                $error = 'Data gagal disimpan. Periksa izin tulis folder.';
+                $error = selesai($kamar, $pilih, 'isi');
             }
+        }
+    } elseif ($aksi === 'perpanjang') {
+        if ($kamar[$pilih] === null) {
+            $error = "Kamar $pilih masih kosong.";
+        } elseif ($lama === false) {
+            $error = 'Lama perpanjangan harus berupa bilangan bulat.';
+        } else {
+            $lalu = cekSewa($kamar[$pilih]['lama'], bacaTanggal($kamar[$pilih]['mulai']), $hariIni);
+            $hasil = cekSewa($lama, $lalu['berakhir'], $hariIni);
+            if (isset($hasil['error'])) {
+                $error = $hasil['error'];
+            } else {
+                $kamar[$pilih]['mulai'] = $lalu['berakhir']->format('Y-m-d');
+                $kamar[$pilih]['lama'] = $lama;
+                $error = selesai($kamar, $pilih, 'perpanjang');
+            }
+        }
+    } elseif ($aksi === 'kosongkan') {
+        if ($kamar[$pilih] === null) {
+            $error = "Kamar $pilih sudah kosong.";
+        } else {
+            $kamar[$pilih] = null;
+            $error = selesai($kamar, $pilih, 'kosong');
         }
     }
 }
@@ -112,6 +149,9 @@ $d = $kamar[$pilih];
 
     <section id="detail">
         <h2>Kamar <?= e($pilih) ?></h2>
+        <?php if ($ok): ?>
+            <p class="sukses" role="status"><?= e($ok) ?></p>
+        <?php endif ?>
         <?php if ($error): ?>
             <p class="galat" role="alert"><?= e($error) ?></p>
         <?php endif ?>
@@ -132,12 +172,29 @@ $d = $kamar[$pilih];
         <?php else: $i = $info[$pilih]; ?>
             <table>
                 <tr><th>Penyewa</th><td><?= e($d['nama']) ?></td></tr>
-                <tr><th>Mulai sewa</th><td><?= tanggalIndo(bacaTanggal($d['mulai'])) ?></td></tr>
-                <tr><th>Lama sewa</th><td><?= (int) $d['lama'] ?> bulan</td></tr>
+                <tr><th>Mulai periode</th><td><?= tanggalIndo(bacaTanggal($d['mulai'])) ?></td></tr>
+                <tr><th>Lama periode</th><td><?= (int) $d['lama'] ?> bulan</td></tr>
                 <tr><th>Berakhir</th><td><?= tanggalIndo($i['berakhir']) ?></td></tr>
                 <tr><th>Sisa sewa</th><td><?= keteranganSisa($i['sisa']) ?></td></tr>
                 <tr><th>Status</th><td><b class="label <?= $warna[$i['status']] ?>"><?= $i['status'] ?></b></td></tr>
             </table>
+
+            <form method="post" action="?kamar=<?= e($pilih) ?>#detail" class="aksi">
+                <label>Perpanjang sewa (1–12 bulan)
+                    <input type="number" name="lama" value="<?= e($form['lama']) ?>">
+                </label>
+                <button name="aksi" value="perpanjang">Perpanjang</button>
+            </form>
+
+            <?php if ($tanyaKosong): ?>
+                <form method="post" action="?kamar=<?= e($pilih) ?>#detail" class="konfirmasi">
+                    <p>Kosongkan kamar <?= e($pilih) ?>? Data penyewa akan dihapus.</p>
+                    <button name="aksi" value="kosongkan" class="bahaya">Ya, kosongkan</button>
+                    <a class="tombol" href="?kamar=<?= e($pilih) ?>#detail">Batal</a>
+                </form>
+            <?php else: ?>
+                <a class="tombol" href="?kamar=<?= e($pilih) ?>&amp;konfirmasi=kosongkan#detail">Kosongkan kamar</a>
+            <?php endif ?>
         <?php endif ?>
     </section>
 

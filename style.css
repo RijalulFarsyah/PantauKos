@@ -27,3 +27,8 @@ th, td { text-align: left; padding: 8px 0; border-bottom: 1px solid #dde5e4; }
 .galat { padding: 10px; background: #f8c9c4; border-radius: 4px; }
 .reset { margin-top: 16px; text-align: right; }
 @media (max-width: 480px) { .denah { grid-template-columns: repeat(2, 1fr); } }
+.sukses { padding: 10px; background: #cdebd6; border-radius: 4px; }
+.aksi { margin-top: 20px; }
+.tombol { display: inline-block; padding: 10px 20px; font-weight: 600; color: var(--tinta); text-decoration: none; border: 2px solid var(--kusen); border-radius: 4px; }
+.konfirmasi { padding: 12px; background: #f8c9c4; border-radius: 4px; }
+.bahaya { background: #9b2c2c; margin-right: 8px; }
