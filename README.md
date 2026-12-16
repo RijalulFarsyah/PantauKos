@@ -2,6 +2,13 @@
 
 Aplikasi web PHP untuk memantau sisa sewa tiap kamar kos.
 
+## Tautan aplikasi
+https://pantaukos.infinityfree.me
+
+## Riwayat versi
+- Tugas: https://github.com/RijalulFarsyah/PantauKos/releases/tag/Tugas
+- UTS: https://github.com/RijalulFarsyah/PantauKos/releases/tag/uts
+
 ## Masalah dan pengguna
 Pengelola kos kesulitan mengetahui kamar yang kosong atau terisi serta kapan masa sewa tiap kamar berakhir.
 
